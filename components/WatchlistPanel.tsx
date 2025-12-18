@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef } from 'react';
 import { LanguageCode } from '../types';
 import { getTranslation } from '../utils/translations';
@@ -41,65 +40,60 @@ export const WatchlistPanel: React.FC<Props> = ({ lang }) => {
                 "symbolActiveColor": "rgba(41, 98, 255, 0.12)",
                 "tabs": [
                     {
-                        "title": "Indices",
+                        "title": "Global Indices",
                         "symbols": [
-                            { "s": "FOREXCOM:SPXUSD" },
-                            { "s": "FOREXCOM:NSXUSD" },
-                            { "s": "FOREXCOM:DJI" },
-                            { "s": "INDEX:NKY" }
+                            { "s": "FOREXCOM:SPXUSD", "d": "S&P 500" },
+                            { "s": "FOREXCOM:NSXUSD", "d": "NASDAQ 100" },
+                            { "s": "FOREXCOM:DJI", "d": "Dow Jones 30" },
+                            { "s": "INDEX:NKY", "d": "Nikkei 225" },
+                            { "s": "INDEX:DAX", "d": "DAX 40" },
+                            { "s": "INDEX:HSI", "d": "Hang Seng" }
                         ],
                         "originalTitle": "Indices"
                     },
                     {
-                        "title": "Stocks",
+                        "title": "Equities",
                         "symbols": [
-                            { "s": "NASDAQ:NVDA" },
-                            { "s": "NASDAQ:TSLA" },
-                            { "s": "NASDAQ:AAPL" },
-                            { "s": "NASDAQ:AMZN" },
-                            { "s": "NASDAQ:MSFT" },
-                            { "s": "NYSE:BABA" }
+                            { "s": "NASDAQ:NVDA", "d": "NVIDIA" },
+                            { "s": "NASDAQ:TSLA", "d": "Tesla" },
+                            { "s": "NASDAQ:AAPL", "d": "Apple" },
+                            { "s": "NASDAQ:AMZN", "d": "Amazon" },
+                            { "s": "NASDAQ:MSFT", "d": "Microsoft" },
+                            { "s": "NYSE:BABA", "d": "Alibaba" }
                         ],
                         "originalTitle": "Stocks"
                     },
                     {
-                        "title": "Futures",
+                        "title": "Commodities",
                         "symbols": [
-                            { "s": "CME_MINI:ES1!", "d": "S&P 500" },
-                            { "s": "CME:6E1!", "d": "Euro" },
                             { "s": "COMEX:GC1!", "d": "Gold" },
-                            { "s": "NYMEX:CL1!", "d": "Oil" }
+                            { "s": "NYMEX:CL1!", "d": "Crude Oil" },
+                            { "s": "COMEX:SI1!", "d": "Silver" },
+                            { "s": "CBOT:ZC1!", "d": "Corn" }
                         ],
                         "originalTitle": "Futures"
                     },
                     {
-                        "title": "Forex",
+                        "title": "FX Pairs",
                         "symbols": [
                             { "s": "FX:EURUSD" },
                             { "s": "FX:GBPUSD" },
                             { "s": "FX:USDJPY" },
+                            { "s": "FX:AUDUSD" },
                             { "s": "FX:USDCHF" }
                         ],
                         "originalTitle": "Forex"
                     },
                     {
-                        "title": "Crypto",
+                        "title": "Crypto Hub",
                         "symbols": [
                             { "s": "BINANCE:BTCUSDT" },
                             { "s": "BINANCE:ETHUSDT" },
                             { "s": "BINANCE:SOLUSDT" },
-                            { "s": "BINANCE:XRPUSDT" }
+                            { "s": "BINANCE:XRPUSDT" },
+                            { "s": "BINANCE:BNBUSDT" }
                         ],
                         "originalTitle": "Crypto"
-                    },
-                    {
-                        "title": "Bonds",
-                        "symbols": [
-                            { "s": "TVC:US10Y" },
-                            { "s": "TVC:US02Y" },
-                            { "s": "TVC:DE10Y" }
-                        ],
-                        "originalTitle": "Bonds"
                     }
                 ]
             });

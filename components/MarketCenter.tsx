@@ -3,7 +3,8 @@ import { LanguageCode } from '../types';
 import { 
     Search, Globe, Zap, X, Activity, ArrowUpRight, ArrowDownLeft, 
     BrainCircuit, Timer, Target, Clock, BarChart3, Flag, Gauge, 
-    RefreshCw, Shield, PlayCircle, BarChart, ExternalLink, CheckCircle
+    RefreshCw, Shield, PlayCircle, BarChart, ExternalLink, CheckCircle,
+    Monitor, MapPin, Compass
 } from 'lucide-react';
 
 interface StochasticIntel {
@@ -21,15 +22,16 @@ interface Session {
     flag: string;
     open: number; 
     close: number; 
+    marketName: string;
 }
 
 const SESSIONS: Session[] = [
-    { id: 'asx', name: 'Sydney', city: 'Sydney', flag: '🇦🇺', open: 22, close: 7 },
-    { id: 'nky', name: 'Tokyo', city: 'Tokyo', flag: '🇯🇵', open: 0, close: 9 },
-    { id: 'ftse', name: 'London', city: 'London', flag: '🇬🇧', open: 8, close: 16.5 },
-    { id: 'ny', name: 'New York', city: 'New York', flag: '🇺🇸', open: 13.5, close: 20 },
-    { id: 'tasi', name: 'Riyadh', city: 'Riyadh', flag: '🇸🇦', open: 7, close: 12 },
-    { id: 'dfm', name: 'Dubai', city: 'Dubai', flag: '🇦🇪', open: 6, close: 11 },
+    { id: 'asx', name: 'Sydney', city: 'Sydney', flag: '🇦🇺', open: 22, close: 7, marketName: 'ASX' },
+    { id: 'nky', name: 'Tokyo', city: 'Tokyo', flag: '🇯🇵', open: 0, close: 9, marketName: 'Nikkei' },
+    { id: 'ftse', name: 'London', city: 'London', flag: '🇬🇧', open: 8, close: 16.5, marketName: 'LSE' },
+    { id: 'ny', name: 'New York', city: 'New York', flag: '🇺🇸', open: 13.5, close: 20, marketName: 'NYSE' },
+    { id: 'tasi', name: 'Riyadh', city: 'Riyadh', flag: '🇸🇦', open: 7, close: 12, marketName: 'Tadawul' },
+    { id: 'dfm', name: 'Dubai', city: 'Dubai', flag: '🇦🇪', open: 6, close: 11, marketName: 'DFM' },
 ];
 
 const TIMEFRAMES = [
@@ -130,22 +132,59 @@ const HubSessionCard: React.FC<{ session: Session, now: Date }> = ({ session, no
     }
 
     return (
-        <div className={`p-4 rounded-xl border transition-all ${isOpen ? 'bg-[#0f172a]/80 border-terminal-accent/40 shadow-lg' : 'bg-black/40 border-white/5 opacity-50'}`}>
-            <div className="flex justify-between items-center mb-3">
-                <div className="flex items-center gap-3">
-                    <span className="text-xl leading-none filter drop-shadow-sm">{session.flag}</span>
-                    <div className="text-xs font-black text-white uppercase tracking-tighter">{session.name}</div>
+        <div className={`group relative p-4 rounded-2xl border transition-all duration-500 overflow-hidden ${
+            isOpen 
+            ? 'bg-gradient-to-br from-[#0f172a] to-[#020617] border-terminal-accent/30 shadow-[0_0_25px_rgba(14,165,233,0.1)]' 
+            : 'bg-[#0f111a]/40 border-white/5 opacity-60 grayscale-[0.5]'
+        }`}>
+            {/* Glossy Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            
+            <div className="flex justify-between items-start mb-4 relative z-10">
+                <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2">
+                        <span className="text-xl filter drop-shadow-md select-none">{session.flag}</span>
+                        <div className="text-[11px] font-black text-white uppercase tracking-wider">{session.name}</div>
+                    </div>
+                    <div className="text-[9px] font-bold text-terminal-muted uppercase tracking-widest">{session.marketName} Exchange</div>
                 </div>
-                <div className={`px-2 py-0.5 rounded text-[8px] font-black uppercase ${isOpen ? 'bg-green-500 text-black shadow-lg shadow-green-500/20' : 'bg-red-500/20 text-red-500'}`}>
+                
+                <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-black tracking-tighter border ${
+                    isOpen 
+                    ? 'bg-green-500/10 text-green-500 border-green-500/20' 
+                    : 'bg-red-500/10 text-red-500 border-red-500/20'
+                }`}>
+                    {isOpen && <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>}
                     {isOpen ? 'ACTIVE' : 'CLOSED'}
                 </div>
             </div>
-            <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden shadow-inner">
-                <div className={`h-full transition-all duration-1000 ${isOpen ? 'bg-terminal-accent shadow-[0_0_10px_rgba(14,165,233,0.5)]' : 'bg-slate-800'}`} style={{ width: isOpen ? `${progress}%` : '0%' }}></div>
+
+            <div className="relative h-2 w-full bg-slate-900 rounded-full overflow-hidden shadow-inner mb-3">
+                <div 
+                    className={`h-full transition-all duration-1000 ease-out ${
+                        isOpen 
+                        ? 'bg-gradient-to-r from-blue-600 to-terminal-accent shadow-[0_0_15px_rgba(14,165,233,0.6)]' 
+                        : 'bg-slate-800'
+                    }`} 
+                    style={{ width: isOpen ? `${progress}%` : '0%' }}
+                ></div>
             </div>
-            <div className="flex justify-between mt-2 text-[8px] font-bold text-gray-500 uppercase tracking-widest">
-                <span>{session.open}:00 UTC</span>
-                <span>{session.close}:00 UTC</span>
+
+            <div className="flex justify-between items-center relative z-10">
+                <div className="flex flex-col">
+                    <span className="text-[8px] font-bold text-gray-500 uppercase tracking-tighter">Open</span>
+                    <span className="text-[10px] font-mono font-bold text-gray-300">{session.open}:00</span>
+                </div>
+                <div className="h-4 w-[1px] bg-white/5"></div>
+                <div className="flex flex-col items-end">
+                    <span className="text-[8px] font-bold text-gray-500 uppercase tracking-tighter">Close</span>
+                    <span className="text-[10px] font-mono font-bold text-gray-300">{session.close}:00</span>
+                </div>
+            </div>
+
+            {/* Corner Decorative Icon */}
+            <div className={`absolute -bottom-2 -right-2 opacity-[0.03] transform rotate-12 transition-transform group-hover:scale-110 ${isOpen ? 'text-terminal-accent' : 'text-gray-500'}`}>
+                <Compass size={64} />
             </div>
         </div>
     );
@@ -199,10 +238,11 @@ export const MarketCenter: React.FC<{ lang: LanguageCode, onAiRequest: (s: strin
             {
                 "title": "Global Indices",
                 "symbols": [
-                    { "s": "FOREXCOM:SPXUSD" },
-                    { "s": "FOREXCOM:NSXUSD" },
-                    { "s": "OANDA:XAUUSD" },
-                    { "s": "OANDA:EURUSD" }
+                    { "s": "FOREXCOM:SPXUSD", "d": "S&P 500" },
+                    { "s": "FOREXCOM:NSXUSD", "d": "NASDAQ 100" },
+                    { "s": "FOREXCOM:DJI", "d": "Dow Jones 30" },
+                    { "s": "INDEX:NKY", "d": "Nikkei 225" },
+                    { "s": "INDEX:DAX", "d": "DAX 40" }
                 ]
             },
             {
@@ -241,12 +281,19 @@ export const MarketCenter: React.FC<{ lang: LanguageCode, onAiRequest: (s: strin
                     </div>
                 </div>
 
-                <div className="flex-1 p-4 flex flex-col gap-4 overflow-hidden">
+                <div className="flex-1 p-4 flex flex-col gap-6 overflow-hidden">
                     {/* GLOBAL SESSION MONITOR */}
                     <div className="shrink-0">
-                        <div className="flex items-center gap-3 mb-3 px-2">
-                            <Globe size={20} className="text-terminal-accent" />
-                            <h3 className="text-xs font-black text-white uppercase tracking-[0.2em]">Global Exchange Hub</h3>
+                        <div className="flex items-center justify-between mb-4 px-2">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-terminal-accent/10 rounded-lg">
+                                    <Globe size={20} className="text-terminal-accent" />
+                                </div>
+                                <h3 className="text-xs font-black text-white uppercase tracking-[0.2em]">Global Exchange Hub</h3>
+                            </div>
+                            <div className="flex items-center gap-2 text-[9px] font-bold text-gray-500 bg-white/5 px-3 py-1 rounded-full uppercase tracking-widest">
+                                <Clock size={10} /> Live Market Hours
+                            </div>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                             {SESSIONS.map(s => <HubSessionCard key={s.id} session={s} now={time} />)}
@@ -254,7 +301,7 @@ export const MarketCenter: React.FC<{ lang: LanguageCode, onAiRequest: (s: strin
                     </div>
 
                     {/* TRADINGVIEW MARKET OVERVIEW */}
-                    <div className="flex-1 flex flex-col bg-[#0f172a]/40 border border-[#1e293b] rounded-2xl overflow-hidden shadow-2xl relative">
+                    <div className="flex-1 flex flex-col bg-[#0f172a]/40 border border-[#1e293b] rounded-3xl overflow-hidden shadow-2xl relative">
                         <div className="p-3 border-b border-[#1e2235] bg-[#1a1e2e]/60 flex justify-between items-center z-10">
                             <h3 className="text-xs font-black text-white uppercase flex items-center gap-2">
                                 <BarChart size={18} className="text-terminal-accent" /> Institutional Pulse

@@ -174,24 +174,28 @@ export const AdminPanel: React.FC<Props> = ({
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 <div className="bg-[#0f111a] border border-white/5 rounded-[2.5rem] p-8 h-96 flex flex-col relative overflow-hidden group shadow-2xl">
                                     <h3 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.3em] mb-8 flex items-center gap-3">Revenue Projection</h3>
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <AreaChart data={REVENUE_DATA}>
-                                            <Area type="monotone" dataKey="val" stroke="#0ea5e9" fill="#0ea5e9" fillOpacity={0.1} />
-                                            <Tooltip contentStyle={{backgroundColor: '#000', border: '1px solid #333'}} />
-                                        </AreaChart>
-                                    </ResponsiveContainer>
+                                    <div className="flex-1">
+                                        <ResponsiveContainer width="100%" height="100%">
+                                            <AreaChart data={REVENUE_DATA}>
+                                                <Area type="monotone" dataKey="val" stroke="#0ea5e9" fill="#0ea5e9" fillOpacity={0.1} />
+                                                <Tooltip contentStyle={{backgroundColor: '#000', border: '1px solid #333'}} />
+                                            </AreaChart>
+                                        </ResponsiveContainer>
+                                    </div>
                                 </div>
                                 <div className="bg-[#0f111a] border border-white/5 rounded-[2.5rem] p-8 h-96 flex flex-col shadow-2xl">
                                     <h3 className="text-[11px] font-black text-gray-500 uppercase tracking-[0.3em] mb-8">Subscriber Tier Matrix</h3>
                                     <div className="flex-1 flex items-center justify-center">
-                                        <ResponsiveContainer width="100%" height="100%">
-                                            <PieChart>
-                                                <Pie data={planDistribution} innerRadius={60} outerRadius={80} dataKey="value" stroke="none">
-                                                    {planDistribution.map((entry, index) => <Cell key={index} fill={entry.color} />)}
-                                                </Pie>
-                                            </PieChart>
-                                        </ResponsiveContainer>
-                                        <div className="space-y-4 pr-10">
+                                        <div className="w-1/2 h-full">
+                                            <ResponsiveContainer width="100%" height="100%">
+                                                <PieChart>
+                                                    <Pie data={planDistribution} innerRadius={60} outerRadius={80} dataKey="value" stroke="none">
+                                                        {planDistribution.map((entry, index) => <Cell key={index} fill={entry.color} />)}
+                                                    </Pie>
+                                                </PieChart>
+                                            </ResponsiveContainer>
+                                        </div>
+                                        <div className="w-1/2 space-y-4 pr-10">
                                             {planDistribution.map(p => (
                                                 <div key={p.name} className="flex items-center gap-4">
                                                     <div className="w-3 h-3 rounded-full" style={{ backgroundColor: p.color }}></div>
@@ -287,7 +291,7 @@ export const AdminPanel: React.FC<Props> = ({
                                         <div className="space-y-4 mb-10">
                                             <div className="text-[10px] font-bold text-gray-600 uppercase flex justify-between">
                                                 <span>API Node:</span>
-                                                <span className="text-white font-mono">{app.apiEndpoint}</span>
+                                                <span className="text-white font-mono truncate max-w-[150px]">{app.apiEndpoint}</span>
                                             </div>
                                             <div className="text-[10px] font-bold text-gray-600 uppercase flex justify-between">
                                                 <span>Status:</span>

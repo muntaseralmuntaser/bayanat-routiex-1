@@ -130,11 +130,11 @@ const INITIAL_INDICATORS = [
     { id: 'BTCUSDT', name: 'BITCOIN', price: 69420.00, chg: 120.50, pct: 0.18, data: [69000, 69100, 69200, 69150, 69300, 69400, 69350, 69420], isLive: true, flash: '' },
     { id: 'PAXGUSDT', name: 'GOLD', price: 2180.50, chg: 15.20, pct: 0.70, data: [2160, 2165, 2170, 2168, 2175, 2180, 2178, 2180], isLive: true, flash: '' },
     { id: 'SPX', name: 'S&P 500', price: 5150.45, chg: 25.10, pct: 0.49, data: [5120, 5130, 5125, 5140, 5145, 5150, 5148, 5150], isLive: false, flash: '' },
+    { id: 'IXIC', name: 'NASDAQ', price: 16200.50, chg: 85.20, pct: 0.53, data: [16000, 16050, 16100, 16080, 16150, 16200, 16180, 16200], isLive: false, flash: '' },
     { id: 'DJI', name: 'DOW JONES', price: 38950.20, chg: 140.50, pct: 0.36, data: [38800, 38850, 38900, 38880, 38920, 38950, 38940, 38950], isLive: false, flash: '' },
     { id: 'EURUSDT', name: 'EUR/USD', price: 1.0920, chg: 0.0015, pct: 0.14, data: [1.089, 1.090, 1.091, 1.0905, 1.0915, 1.092, 1.0918, 1.092], isLive: true, flash: '' },
     { id: 'ETHUSDT', name: 'ETHEREUM', price: 3950.20, chg: 45.30, pct: 1.15, data: [3900, 3910, 3920, 3915, 3930, 3940, 3945, 3950], isLive: true, flash: '' },
     { id: 'SOLUSDT', name: 'SOLANA', price: 148.50, chg: 5.20, pct: 3.65, data: [140, 142, 143, 142, 145, 146, 148, 148.5], isLive: true, flash: '' },
-    { id: 'B500', name: 'ROUTIEX 500', price: 2472.31, chg: 6.33, pct: 0.26, data: [2460, 2465, 2462, 2468, 2470, 2472, 2471, 2472], isLive: false, flash: '' },
 ];
 
 const AnimatedGlobeLogo = () => (

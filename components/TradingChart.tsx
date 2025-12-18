@@ -1,6 +1,5 @@
-
-import React, { useEffect, useRef } from 'react';
-import { BrainCircuit, Maximize2, Zap } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BrainCircuit, Maximize2, Zap, Clock } from 'lucide-react';
 
 interface TradingChartProps {
     isDark?: boolean;
@@ -13,8 +12,19 @@ declare global {
     }
 }
 
+const TIMEFRAMES = [
+    { label: '1m', value: '1' },
+    { label: '5m', value: '5' },
+    { label: '15m', value: '15' },
+    { label: '1h', value: '60' },
+    { label: '4h', value: '240' },
+    { label: 'D', value: 'D' },
+    { label: 'W', value: 'W' },
+];
+
 export const TradingChart: React.FC<TradingChartProps> = ({ isDark = true, onScan }) => {
     const containerRef = useRef<HTMLDivElement>(null);
+    const [timeframe, setTimeframe] = useState('D');
     // Use a stable unique ID for the container to prevent collisions during remounts
     const containerId = useRef(`tv_chart_${Math.random().toString(36).substring(7)}`);
 
@@ -30,7 +40,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({ isDark = true, onSca
                 new window.TradingView.widget({
                     "autosize": true,
                     "symbol": "OANDA:XAUUSD",
-                    "interval": "D",
+                    "interval": timeframe,
                     "timezone": "Etc/UTC",
                     "theme": isDark ? "dark" : "light",
                     "style": "1",
@@ -80,13 +90,35 @@ export const TradingChart: React.FC<TradingChartProps> = ({ isDark = true, onSca
             mounted = false;
             if (checkInterval) clearInterval(checkInterval);
         };
-    }, [isDark]);
+    }, [isDark, timeframe]);
 
     return (
         <div className="w-full h-full flex flex-col bg-terminal-panel border border-terminal-border rounded-lg overflow-hidden relative group shadow-sm">
             
             {/* TradingView Container with Unique ID */}
             <div id={containerId.current} ref={containerRef} className="w-full h-full relative z-0" />
+
+            {/* TIMEFRAME SELECTOR OVERLAY */}
+            <div className="absolute top-4 left-4 z-50 flex items-center bg-black/60 backdrop-blur-md p-1 rounded-xl border border-white/10 shadow-2xl pointer-events-auto">
+                <div className="flex items-center gap-1">
+                    <div className="px-2 text-terminal-muted">
+                        <Clock size={14} className="opacity-50" />
+                    </div>
+                    {TIMEFRAMES.map((tf) => (
+                        <button
+                            key={tf.value}
+                            onClick={() => setTimeframe(tf.value)}
+                            className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                                timeframe === tf.value
+                                ? 'bg-terminal-accent text-black shadow-[0_0_15px_rgba(14,165,233,0.4)]'
+                                : 'text-gray-400 hover:text-white hover:bg-white/5'
+                            }`}
+                        >
+                            {tf.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
 
             {/* AI SIGNAL BUTTON OVERLAY - Prominent and Glowing */}
             <div className="absolute top-20 right-4 md:top-4 md:right-24 z-50 animate-in slide-in-from-top-4 duration-700 pointer-events-auto">

@@ -1,89 +1,59 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import { TradeHistory, AiSignalResponse } from "../types";
+import { TradeHistory, AiSignalResponse } from "../types.ts";
 
-// Fix: Always use direct process.env.API_KEY initialization as per guidelines
+// SDK Requirement: API key must be obtained exclusively from process.env.API_KEY
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
 export interface NewsAnalysisResult {
     sentiment: 'POSITIVE' | 'NEGATIVE' | 'NEUTRAL';
-    dxyImpact: 'BULLISH' | 'BEARISH' | 'NEUTRAL';
     summary: string;
-    reasoning: string;
-    prediction: 'Bullish Breakout' | 'Bearish Breakdown' | 'Range/Neutral' | 'Volatility Spike';
-    confidenceScore: number;
-    bullishRate: number; // Rate of increase (0-100)
-    bearishRate: number; // Rate of decrease (0-100)
+    bullishRate: number; 
+    bearishRate: number; 
     buyAt: string;
     sellAt: string;
     tp1: string;
-    tp2: string;
-    tp3: string;
     sl: string;
     consolidationZone: string; 
-    impactDescription: string;
     isHighImportance: boolean;
-    // Fix: Added sources to store extracted grounding metadata
     sources?: { uri: string; title: string }[];
 }
 
+/**
+ * Analyzes market impact using Gemini 3 and Google Search grounding.
+ */
 export const analyzeNewsImpact = async (headline: string, symbol: string): Promise<NewsAnalysisResult | null> => {
     if (!process.env.API_KEY) return null;
 
     try {
-        // Fix: Prompt refined to ensure strictly valid JSON structure even when tools are present
-        const prompt = `
-        Act as a Quantitative Hedge Fund Strategist. 
-        Perform a deep intelligence scan for the asset "${symbol}".
-        
-        Using Google Search to find the latest news from the last 24 hours:
-        1. Summarize the most impactful current news (AI Intelligence Summary).
-        2. Determine the market Sentiment (POSITIVE/NEGATIVE/NEUTRAL) and discuss why.
-        3. Analyze specific entry points for a trade based on simulated Stochastic 14,4,4 logic.
-        4. Calculate the "Rate of Increase" (Bullish Strength 0-100) and "Rate of Decrease" (Bearish Strength 0-100).
-        5. Provide specific Buy/Sell price levels, 3 Take Profits (TP), and 1 Stop Loss (SL).
-        6. Identify the "Consolidation Area" where price is likely to range.
-        7. Flag if the news is "High Importance" (FEATURED/IMPORTANT).
-
-        Output strictly in JSON format.
-        `;
-
         const response = await ai.models.generateContent({
             model: 'gemini-3-flash-preview',
-            contents: prompt,
+            contents: `Analyze the asset "${symbol}" based on current global news. Determine sentiment, specific price levels for a trade, and institutional strength rates.`,
             config: {
                 tools: [{ googleSearch: {} }],
                 responseMimeType: "application/json",
                 responseSchema: {
                     type: Type.OBJECT,
                     properties: {
-                        sentiment: { type: Type.STRING },
+                        sentiment: { type: Type.STRING, enum: ['POSITIVE', 'NEGATIVE', 'NEUTRAL'] },
                         summary: { type: Type.STRING },
                         bullishRate: { type: Type.NUMBER },
                         bearishRate: { type: Type.NUMBER },
                         buyAt: { type: Type.STRING },
                         sellAt: { type: Type.STRING },
                         tp1: { type: Type.STRING },
-                        tp2: { type: Type.STRING },
-                        tp3: { type: Type.STRING },
                         sl: { type: Type.STRING },
                         consolidationZone: { type: Type.STRING },
-                        prediction: { type: Type.STRING },
                         isHighImportance: { type: Type.BOOLEAN }
                     },
-                    required: ["sentiment", "summary", "buyAt", "sellAt", "tp1", "sl", "bullishRate", "bearishRate"]
+                    required: ["sentiment", "summary", "buyAt", "sellAt", "tp1", "sl"]
                 }
             }
         });
 
         if (response.text) {
-            // Fix: Improved cleanup logic for response.text parsing
-            let cleanJson = response.text.trim();
-            if (cleanJson.startsWith('```')) {
-                cleanJson = cleanJson.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '');
-            }
-            const data = JSON.parse(cleanJson) as NewsAnalysisResult;
+            const data = JSON.parse(response.text) as NewsAnalysisResult;
             
-            // Fix: MUST ALWAYS extract URLs from groundingChunks when googleSearch tool is used
+            // SDK Requirement: ALWAYS extract and list grounding URLs
             const groundingChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
             if (groundingChunks) {
                 data.sources = groundingChunks
@@ -97,29 +67,44 @@ export const analyzeNewsImpact = async (headline: string, symbol: string): Promi
         }
         return null;
     } catch (error) {
-        console.error("News Analysis Error", error);
+        console.error("Institutional Analysis Error:", error);
         return null;
     }
 };
 
+/**
+ * Generates technical signals with high-confidence reasoning.
+ */
 export const generateRoutiexSignal = async (symbol: string, price: number, timeframe: string, strategy: string, customScript?: string): Promise<AiSignalResponse | null> => {
     if (!process.env.API_KEY) return null;
     try {
-        const prompt = `Generate trade signal for ${symbol} using ${strategy}. Return strictly JSON with: symbol, action, confidence, entryZone, tp1, tp2, tp3, stopLoss, reasoning, timeframe.`;
         const response = await ai.models.generateContent({
-            model: 'gemini-3-pro-preview',
-            contents: prompt,
-            config: { tools: [{ googleSearch: {} }] }
-        });
-        if (response.text) {
-            // Fix: Improved JSON block cleaning
-            let cleanText = response.text.trim();
-            if (cleanText.startsWith('```')) {
-                cleanText = cleanText.replace(/^```(?:json)?\s*/, '').replace(/\s*```$/, '');
+            model: 'gemini-3-pro-preview', // Use Pro for complex signal synthesis
+            contents: `Generate an institutional trade signal for ${symbol} using ${strategy} strategy at current price ${price}.`,
+            config: { 
+                tools: [{ googleSearch: {} }],
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: Type.OBJECT,
+                    properties: {
+                        symbol: { type: Type.STRING },
+                        action: { type: Type.STRING, enum: ["BUY", "SELL"] },
+                        confidence: { type: Type.NUMBER },
+                        entryZone: { type: Type.STRING },
+                        tp1: { type: Type.STRING },
+                        tp2: { type: Type.STRING },
+                        tp3: { type: Type.STRING },
+                        stopLoss: { type: Type.STRING },
+                        reasoning: { type: Type.STRING },
+                        timeframe: { type: Type.STRING }
+                    },
+                    required: ["symbol", "action", "confidence", "entryZone", "tp1", "stopLoss", "reasoning"]
+                }
             }
-            const data = JSON.parse(cleanText) as AiSignalResponse;
+        });
 
-            // Fix: MUST ALWAYS extract URLs from groundingChunks when googleSearch tool is used as per SDK guidelines
+        if (response.text) {
+            const data = JSON.parse(response.text) as AiSignalResponse;
             const groundingChunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks;
             if (groundingChunks) {
                 data.sources = groundingChunks
@@ -133,16 +118,16 @@ export const generateRoutiexSignal = async (symbol: string, price: number, timef
         }
         return null;
     } catch (error) {
-        console.error("Signal Error:", error);
+        console.error("Signal Execution Error:", error);
         return null;
     }
 };
 
 export const generateTradeFeedback = async (trades: TradeHistory[]): Promise<string> => {
-  if (!process.env.API_KEY) return "API Key Missing.";
+  if (!process.env.API_KEY) return "Handshake failed.";
   const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
-    contents: `Review the following trading history and provide expert feedback: ${JSON.stringify(trades)}`,
+    contents: `Act as a Quant Mentor. Review this history: ${JSON.stringify(trades)}`,
   });
-  return response.text || "No feedback available.";
+  return response.text || "Diagnostic unavailable.";
 };
