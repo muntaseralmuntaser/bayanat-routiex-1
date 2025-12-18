@@ -4,7 +4,7 @@ import {
     Search, Globe, Zap, X, Activity, ArrowUpRight, ArrowDownLeft, 
     BrainCircuit, Timer, Target, Clock, BarChart3, Flag, Gauge, 
     RefreshCw, Shield, PlayCircle, BarChart, ExternalLink, CheckCircle,
-    Monitor, MapPin, Compass
+    Monitor, MapPin, Compass, Sparkles
 } from 'lucide-react';
 
 interface StochasticIntel {
@@ -359,9 +359,32 @@ export const MarketCenter: React.FC<{ lang: LanguageCode, onAiRequest: (s: strin
                             </div>
                         </div>
 
-                        {/* ADVANCED TRADINGVIEW CHART */}
-                        <div className="h-[450px] bg-black border border-[#1e293b] rounded-3xl overflow-hidden relative shadow-2xl">
+                        {/* ADVANCED TRADINGVIEW CHART WITH AI TRIGGER */}
+                        <div className="h-[450px] bg-black border border-[#1e293b] rounded-3xl overflow-hidden relative shadow-2xl group/chart">
                             <AdvancedChart symbol={selectedSymbol} />
+                            
+                            {/* FLOATING AI SIGNAL TRIGGER */}
+                            <div className="absolute top-4 right-4 z-40 animate-in slide-in-from-top-2 duration-700">
+                                <button 
+                                    onClick={() => onAiRequest(selectedSymbol)}
+                                    className="group relative flex items-center gap-3 px-5 py-2.5 bg-black/60 backdrop-blur-xl border border-terminal-accent rounded-2xl shadow-[0_0_25px_rgba(14,165,233,0.4)] transition-all hover:scale-105 hover:bg-terminal-accent/20 active:scale-95 group-hover/chart:ring-2 group-hover/chart:ring-terminal-accent/20"
+                                >
+                                    <div className="absolute inset-0 bg-terminal-accent/5 rounded-2xl animate-pulse"></div>
+                                    <div className="bg-terminal-accent text-black p-1.5 rounded-lg shadow-lg">
+                                        <BrainCircuit size={16} className="group-hover:animate-spin-slow" />
+                                    </div>
+                                    <div className="flex flex-col items-start">
+                                        <span className="text-[8px] font-black text-terminal-accent uppercase tracking-[0.2em] leading-none mb-0.5">Routiex Neural</span>
+                                        <span className="text-[10px] font-black text-white tracking-widest uppercase leading-none">Generate AI Alpha</span>
+                                    </div>
+                                    <Sparkles size={12} className="text-terminal-accent opacity-0 group-hover:opacity-100 transition-opacity animate-bounce" />
+                                </button>
+                            </div>
+                            
+                            {/* Watermark */}
+                            <div className="absolute bottom-4 left-6 pointer-events-none opacity-20">
+                                <span className="text-[10px] font-black text-gray-500 uppercase tracking-[0.4em]">Bayanat Intelligence Layer</span>
+                            </div>
                         </div>
 
                         {/* TECH GAUGES GRID */}
